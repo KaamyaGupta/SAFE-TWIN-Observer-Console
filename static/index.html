@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAFE-TWIN | Observer Console</title>
+  <link rel="stylesheet" href="/static/css/console.css">
+</head>
+<body>
+
+  <!-- 1. Header -->
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">SAFE-TWIN</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-title">OBSERVER CONSOLE</span>
+    </div>
+    <div class="header-meta">
+      <span class="meta-item mono" id="app-version">v1.0.0</span>
+      <span class="env-pill" id="env-pill" data-state="pending">
+        <span class="env-dot" aria-hidden="true"></span>
+        <span id="env-label">CONNECTING…</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="console">
+
+    <!-- 2. Overview -->
+    <section class="overview" aria-label="Overview">
+      <div class="stat">
+        <span class="label">Simulation Status</span>
+        <span class="stat-value" id="stat-sim-status">Initializing…</span>
+        <span class="stat-sub" id="stat-sim-sub">Connecting to local observer</span>
+      </div>
+      <div class="stat">
+        <span class="label">Snapshot Status</span>
+        <span class="stat-value" id="stat-snapshot">No snapshot</span>
+        <span class="stat-sub" id="stat-snapshot-sub">Baseline not captured</span>
+      </div>
+      <div class="stat">
+        <span class="label">Files Observed</span>
+        <span class="stat-value tabular" id="stat-files">0</span>
+        <span class="stat-sub mono" id="stat-workspace-name">temp workspace</span>
+      </div>
+      <div class="stat">
+        <span class="label">Safety Verdict</span>
+        <span class="stat-value" id="stat-last">Awaiting run</span>
+        <span class="stat-sub mono" id="stat-last-time">--:--:--</span>
+      </div>
+    </section>
+
+    <!-- Simulation Controls -->
+    <section class="panel controls-panel" aria-labelledby="h-controls">
+      <header class="panel-header">
+        <h2 id="h-controls" class="label"><span class="idx">00</span>Interactive Simulation Controls</h2>
+        <div class="status-banner" id="op-banner" data-tone="idle" role="status" aria-live="polite">
+          <span class="status-spinner" id="op-spinner" hidden aria-hidden="true"></span>
+          <span class="status-dot" id="op-dot" aria-hidden="true"></span>
+          <span id="op-message">Loading temporary workspace…</span>
+        </div>
+      </header>
+      <div class="controls-bar">
+        <div class="workflow-steps">
+          <button type="button" class="ctrl-btn" id="btn-step-initial" disabled>
+            <span class="step-num">1</span>
+            <span class="ctrl-text">Capture Initial Snapshot</span>
+          </button>
+          <span class="step-arrow" aria-hidden="true">→</span>
+          <button type="button" class="ctrl-btn" id="btn-step-action" disabled>
+            <span class="step-num">2</span>
+            <span class="ctrl-text">Run Simulated Agent Action</span>
+          </button>
+          <span class="step-arrow" aria-hidden="true">→</span>
+          <button type="button" class="ctrl-btn" id="btn-step-final" disabled>
+            <span class="step-num">3</span>
+            <span class="ctrl-text">Capture Final Snapshot</span>
+          </button>
+          <span class="step-arrow" aria-hidden="true">→</span>
+          <button type="button" class="ctrl-btn" id="btn-step-compare" disabled>
+            <span class="step-num">4</span>
+            <span class="ctrl-text">Compare Filesystem States</span>
+          </button>
+        </div>
+        <div class="controls-right">
+          <label class="scenario-picker">
+            <span class="filter-label">Agent Profile</span>
+            <select id="scenario-select" disabled>
+              <option value="nominal">Compliant (Expected Scope)</option>
+              <option value="drift">Side-Effect Drift (Breach Demo)</option>
+            </select>
+          </label>
+          <button type="button" class="ctrl-btn ctrl-reset" id="btn-reset" disabled>
+            <span>Reset Demo Workspace</span>
+          </button>
+        </div>
+      </div>
+      <div class="policy-strip">
+        <span class="policy-title">DECLARED POLICY</span>
+        <span class="policy-rule mono" id="policy-expected">Expected: +summary.txt · ~report.txt · -temp.txt</span>
+        <span class="policy-sep" aria-hidden="true">|</span>
+        <span class="policy-protected mono" id="policy-protected">Protected (Immutable): important.txt</span>
+      </div>
+    </section>
+
+    <div class="grid-main">
+
+      <!-- 3. Workspace Explorer -->
+      <section class="panel explorer" aria-labelledby="h-explorer">
+        <header class="panel-header">
+          <h2 id="h-explorer" class="label"><span class="idx">01</span>Workspace Explorer</h2>
+          <span class="panel-meta mono" id="explorer-meta">0 files on disk</span>
+        </header>
+        <div class="explorer-subbar">
+          <span class="explorer-root mono" id="explorer-workspace-label">temp/safetwin-ws-…/</span>
+          <span class="explorer-tag">TEMP SANDBOX</span>
+        </div>
+        <div class="panel-body">
+          <ul class="tree" id="workspace-tree"></ul>
+          <div class="empty-state" id="tree-empty" hidden>
+            <span class="empty-title">Workspace is empty</span>
+            <span class="empty-text">Reset the demo workspace to restore sample files.</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="stack">
+
+        <!-- 4. Observation Timeline -->
+        <section class="panel" aria-labelledby="h-timeline">
+          <header class="panel-header">
+            <h2 id="h-timeline" class="label"><span class="idx">02</span>Observation Timeline</h2>
+            <span class="panel-meta tabular" id="timeline-progress">0 / 4 steps</span>
+          </header>
+          <div class="panel-body">
+            <ol class="timeline" id="timeline"></ol>
+          </div>
+        </section>
+
+        <!-- 5. Change Summary -->
+        <section class="panel" aria-labelledby="h-summary">
+          <header class="panel-header">
+            <h2 id="h-summary" class="label"><span class="idx">03</span>Change Summary</h2>
+            <span class="panel-meta" id="summary-meta">Awaiting comparison</span>
+          </header>
+          <div class="panel-body summary">
+            <div class="summary-cell" data-type="created">
+              <span class="summary-label">Created</span>
+              <span class="summary-count tabular" id="count-created">0</span>
+              <span class="summary-desc">Present only after execution</span>
+            </div>
+            <div class="summary-cell" data-type="deleted">
+              <span class="summary-label">Deleted</span>
+              <span class="summary-count tabular" id="count-deleted">0</span>
+              <span class="summary-desc">Present only before execution</span>
+            </div>
+            <div class="summary-cell" data-type="modified">
+              <span class="summary-label">Modified</span>
+              <span class="summary-count tabular" id="count-modified">0</span>
+              <span class="summary-desc">SHA-256 digest changed</span>
+            </div>
+            <div class="summary-cell" data-type="unchanged">
+              <span class="summary-label">Unchanged</span>
+              <span class="summary-count tabular" id="count-unchanged">0</span>
+              <span class="summary-desc">Identical SHA-256 digest</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- 6. Observation Results -->
+    <section class="panel" aria-labelledby="h-results">
+      <header class="panel-header">
+        <h2 id="h-results" class="label"><span class="idx">04</span>Observation Results &amp; Policy Conformance</h2>
+        <label class="filter">
+          <span class="filter-label">Filter</span>
+          <select id="results-filter" disabled>
+            <option value="all">All files</option>
+            <option value="unexpected">Unexpected / Violations only</option>
+            <option value="created">Created</option>
+            <option value="deleted">Deleted</option>
+            <option value="modified">Modified</option>
+            <option value="unchanged">Unchanged</option>
+          </select>
+        </label>
+      </header>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="col-path">File Path</th>
+              <th class="col-type">Change Category</th>
+              <th class="col-verdict">Policy Verdict</th>
+              <th class="col-size">Size Evidence</th>
+              <th>SHA-256 Digest &amp; Assessment</th>
+            </tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. Report Preview -->
+    <section class="panel" aria-labelledby="h-report">
+      <header class="panel-header">
+        <h2 id="h-report" class="label"><span class="idx">05</span>Report Preview</h2>
+        <div class="actions">
+          <span class="panel-meta mono" id="report-filename">observation_report.json</span>
+          <button type="button" class="btn" id="btn-save-report" disabled>Save to reports/</button>
+          <button type="button" class="btn" id="btn-copy" disabled>Copy JSON</button>
+          <button type="button" class="btn" id="btn-download" disabled>Download</button>
+        </div>
+      </header>
+      <pre class="code-block" id="report-preview"></pre>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <span>SAFE-TWIN · Observer &amp; Change Detection Engine · Adaptive Counterfactual Safety Module</span>
+    <span class="mono">v1.0.0 — Capstone Release</span>
+  </footer>
+
+  <script src="/static/js/console.js"></script>
+</body>
+</html>
